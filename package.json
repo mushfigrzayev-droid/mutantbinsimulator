@@ -1,0 +1,26 @@
+{
+  "name": "what-the-bin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "What The Bin?! — Life of a Trash Can. 3D physics comedy, stealth, survival and open-world sandbox game.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "assets:blender": "/Applications/Blender.app/Contents/MacOS/Blender --background --python blender/scripts/build_dumpster.py && /Applications/Blender.app/Contents/MacOS/Blender --background --python blender/scripts/build_environment_assets.py && /Applications/Blender.app/Contents/MacOS/Blender --background --python blender/scripts/build_vehicles_and_npcs.py"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.14.0",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.5"
+  }
+}

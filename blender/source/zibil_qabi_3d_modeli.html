@@ -1,0 +1,64 @@
+<!doctype html><html lang="az"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zibil qabı 3D modeli</title>
+<meta name="claude:search" content="Qara torlu ofis zibil qabının interaktiv 3D modeli. Barmaqla fırlatmaq, yaxınlaşdırmaq, yuxarıdan baxmaq və torbanı gizlətmək olur. Black mesh wastebasket 3D viewer.">
+<style>
+:root{color-scheme:light;--bg:#d9d6ce;--ink:#1d1f22;--btn:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#25272a;--ink:#eee;--btn:#3a3d42}}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+canvas{display:block;touch-action:none}
+h1{position:fixed;top:0;left:16px;font-size:18px;margin:0;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+button{border:0;border-radius:8px;padding:11px 14px;background:var(--btn);color:var(--ink);font:inherit}
+</style></head><body><h1>Torlu zibil qabı</h1>
+<nav><button id="spin">Fırlanmanı dayandır</button><button id="top">Yuxarıdan bax</button><button id="bag">Torbanı gizlət</button></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE,R=new T.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;document.body.appendChild(R.domElement);
+const S=new T.Scene,C=new T.PerspectiveCamera(35,1,.1,100);
+S.add(new T.HemisphereLight(0xffffff,0x77716a,.95));
+const L=new T.DirectionalLight(0xffffff,.7);L.position.set(3,6,2);L.castShadow=true;S.add(L);
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=8;return t}
+const M=(o)=>new T.MeshStandardMaterial(Object.assign({side:T.DoubleSide},o));
+function add(g,m,y,p){const o=new T.Mesh(g,m);o.position.y=y||0;o.castShadow=true;(p||S).add(o);return o}
+/* döşəmə */
+const ft=tex(512,512,(x,w,h)=>{x.fillStyle='#bdb8ab';x.fillRect(0,0,w,h);const c=['#8d877b','#d8d4ca','#6e6a62','#a9a294'];for(let i=0;i<2600;i++){x.fillStyle=c[i%4];x.beginPath();x.arc(Math.random()*w,Math.random()*h,Math.random()*2.4+.5,0,7);x.fill()}});
+ft.wrapS=ft.wrapT=T.RepeatWrapping;ft.repeat.set(3,3);
+const fl=add(new T.CircleGeometry(4,64),M({map:ft,roughness:.45}),-.001);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;
+/* torlu gövdə: aşağı radius .4, yuxarı .54, hündürlük 1.1 */
+const mt=tex(64,64,(x)=>{x.strokeStyle='#fff';x.lineWidth=13;x.beginPath();x.moveTo(0,0);x.lineTo(64,64);x.moveTo(64,0);x.lineTo(0,64);x.stroke()});
+mt.wrapS=mt.wrapT=T.RepeatWrapping;mt.repeat.set(110,36);
+const black=M({color:0x141518,metalness:.6,roughness:.4});
+add(new T.CylinderGeometry(.54,.4,1.1,96,1,true),M({color:0x1b1c20,metalness:.5,roughness:.45,alphaMap:mt,transparent:true,alphaTest:.15,depthWrite:false}),.55);
+function ring(r,t,y){const o=add(new T.TorusGeometry(r,t,12,96),black,y);o.rotation.x=Math.PI/2}
+ring(.54,.018,1.1);ring(.403,.022,.025);ring(.415,.012,.085);
+add(new T.CylinderGeometry(.4,.4,.02,64),black,.02);
+/* torba */
+const bag=new T.Group;S.add(bag);
+function film(r1,r2,y1,y2,wr,op){const g=new T.CylinderGeometry(1,1,1,120,14,true),p=g.attributes.position;
+for(let i=0;i<p.count;i++){const a=Math.atan2(p.getX(i),p.getZ(i)),v=p.getY(i)+.5,r=r1+(r2-r1)*v+wr*(Math.sin(a*23+v*5)*.6+Math.sin(a*11-v*13)*.4);p.setXYZ(i,Math.sin(a)*r,y1+(y2-y1)*v+wr*Math.sin(a*7),Math.cos(a)*r)}
+g.computeVertexNormals();add(g,M({color:0x202228,roughness:.22,metalness:.35,transparent:true,opacity:op,depthWrite:false}),0,bag)}
+film(.37,.515,.06,1.11,.007,.55);film(.555,.566,.95,1.12,.006,.88);
+const lip=add(new T.TorusGeometry(.545,.026,10,140),M({color:0x2a2c33,roughness:.2,metalness:.4}),1.115,bag);lip.rotation.x=Math.PI/2;
+/* içindəkilər */
+const lb=tex(256,128,(x)=>{x.fillStyle='#f1eee8';x.fillRect(0,0,256,128);x.fillStyle='#d9a58c';x.fillRect(0,0,256,14);x.fillStyle='#555';for(let i=0;i<6;i++)x.fillRect(16,32+i*13,70+(i*47)%100,4);for(let i=0;i<22;i++)x.fillRect(180+i*3,80,1+i%2,32)});
+const w=M({color:0xeeebe4}),box=add(new T.BoxGeometry(.56,.09,.3),[w,w,M({map:lb}),w,w,w],.47);box.rotation.set(.35,.6,-.3);
+function junk(x,y,z,s,col){const g=new T.IcosahedronGeometry(s,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const k=1+.25*Math.sin(p.getX(i)*91+p.getY(i)*57+p.getZ(i)*33);p.setXYZ(i,p.getX(i)*k,p.getY(i)*k,p.getZ(i)*k)}g.computeVertexNormals();add(g,M({color:col,flatShading:true}),y).position.set(x,y,z)}
+junk(-.15,.25,.08,.17,0xe8e4da);junk(.14,.2,-.12,.16,0xddd8cc);junk(.1,.18,.17,.13,0x222222);junk(-.12,.16,-.16,.14,0xb98a58);junk(.02,.3,0,.12,0xf4f2ee);
+/* idarəetmə */
+let a=.5,e=.5,d=1,spin=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=0;const P=new Map,$=i=>document.getElementById(i),cv=R.domElement;
+const label=()=>$('spin').textContent=spin?'Fırlanmanı dayandır':'Fırlat';label();
+cv.onpointerdown=v=>{cv.setPointerCapture(v.pointerId);P.set(v.pointerId,v);spin=false;label();last=0};
+cv.onpointermove=v=>{const o=P.get(v.pointerId);if(!o)return;P.set(v.pointerId,v);
+if(P.size==1){a-=(v.clientX-o.clientX)*.008;e=Math.max(.03,Math.min(1.52,e+(v.clientY-o.clientY)*.006))}
+else{const[p,q]=[...P.values()],n=Math.hypot(p.clientX-q.clientX,p.clientY-q.clientY);if(last)zoom(last/n);last=n}};
+cv.onpointerup=cv.onpointercancel=v=>{P.delete(v.pointerId);last=0};
+const zoom=k=>d=Math.max(.55,Math.min(1.9,d*k));
+cv.addEventListener('wheel',v=>{v.preventDefault();zoom(1+v.deltaY*.001)},{passive:false});
+$('spin').onclick=()=>{spin=!spin;label()};
+$('top').onclick=()=>{const up=e<1.4;e=up?1.5:.5;$('top').textContent=up?'Yandan bax':'Yuxarıdan bax'};
+$('bag').onclick=()=>{bag.visible=!bag.visible;$('bag').textContent=bag.visible?'Torbanı gizlət':'Torbanı göstər'};
+function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}addEventListener('resize',size);size();
+R.setAnimationLoop(()=>{if(spin)a+=.005;const r=d*Math.max(3.4,2.3/C.aspect);C.position.set(r*Math.cos(e)*Math.sin(a),.55+r*Math.sin(e),r*Math.cos(e)*Math.cos(a));C.lookAt(0,.55,0);R.render(S,C)});
+</script></body></html>
